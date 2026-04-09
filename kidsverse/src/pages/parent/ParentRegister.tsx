@@ -1,0 +1,185 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+
+export default function ParentRegister() {
+  const navigate = useNavigate();
+  const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+
+  const passwordMinLength = 8;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+
+    if (!displayName || !email || !password || !confirmPassword) {
+      setError('Please fill in all fields.');
+      return;
+    }
+    if (password.length < passwordMinLength) {
+      setError(`Password must be at least ${passwordMinLength} characters long.`);
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+    if (!agreedToTerms) {
+      setError('Please agree to the Terms of Service and Privacy Policy.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      console.log('Register attempt:', email);
+      navigate('/parent');
+    } catch {
+      setError('Registration failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="kv-page flex items-center justify-center py-10">
+      <div className="w-full max-w-md">
+        <div className="kv-card p-8">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-display text-kv-green mb-2">Create Account</h1>
+            <p className="text-kv-gray-500">Start your child&apos;s learning adventure today</p>
+          </div>
+
+          {error && (
+            <div
+              className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-2xl mb-6 text-sm"
+              role="alert"
+            >
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label htmlFor="reg-name" className="block text-sm font-bold text-kv-gray-700 mb-1">
+                Your Name
+              </label>
+              <input
+                id="reg-name"
+                type="text"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                className="w-full px-4 py-3 rounded-2xl border-2 border-kv-gray-200 focus:border-kv-blue focus:outline-none transition-colors text-lg"
+                placeholder="Your display name"
+                autoComplete="name"
+                required
+                aria-required="true"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="reg-email" className="block text-sm font-bold text-kv-gray-700 mb-1">
+                Email Address
+              </label>
+              <input
+                id="reg-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-4 py-3 rounded-2xl border-2 border-kv-gray-200 focus:border-kv-blue focus:outline-none transition-colors text-lg"
+                placeholder="parent@example.com"
+                autoComplete="email"
+                required
+                aria-required="true"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="reg-password" className="block text-sm font-bold text-kv-gray-700 mb-1">
+                Password
+              </label>
+              <input
+                id="reg-password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-4 py-3 rounded-2xl border-2 border-kv-gray-200 focus:border-kv-blue focus:outline-none transition-colors text-lg"
+                placeholder={`At least ${passwordMinLength} characters`}
+                autoComplete="new-password"
+                required
+                aria-required="true"
+              />
+              {password && password.length < passwordMinLength && (
+                <p className="text-xs text-kv-red mt-1">
+                  Password must be at least {passwordMinLength} characters
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="reg-confirm" className="block text-sm font-bold text-kv-gray-700 mb-1">
+                Confirm Password
+              </label>
+              <input
+                id="reg-confirm"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="w-full px-4 py-3 rounded-2xl border-2 border-kv-gray-200 focus:border-kv-blue focus:outline-none transition-colors text-lg"
+                placeholder="Re-enter your password"
+                autoComplete="new-password"
+                required
+                aria-required="true"
+              />
+              {confirmPassword && password !== confirmPassword && (
+                <p className="text-xs text-kv-red mt-1">Passwords do not match</p>
+              )}
+            </div>
+
+            <div className="flex items-start gap-3 pt-2">
+              <input
+                id="reg-terms"
+                type="checkbox"
+                checked={agreedToTerms}
+                onChange={(e) => setAgreedToTerms(e.target.checked)}
+                className="mt-1 w-5 h-5 rounded border-kv-gray-300 text-kv-blue focus:ring-kv-blue"
+                required
+                aria-required="true"
+              />
+              <label htmlFor="reg-terms" className="text-sm text-kv-gray-600">
+                I agree to the{' '}
+                <span className="text-kv-blue font-bold cursor-pointer hover:underline">Terms of Service</span>
+                {' '}and{' '}
+                <span className="text-kv-blue font-bold cursor-pointer hover:underline">Privacy Policy</span>
+                {'. '}KidsVerse is COPPA-compliant and does not collect data directly from children.
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full kv-button-base bg-kv-green text-white py-3 text-lg font-display disabled:opacity-50 mt-2"
+              aria-label="Create your parent account"
+            >
+              {loading ? 'Creating Account...' : 'Create Account'}
+            </button>
+          </form>
+
+          <p className="text-center text-kv-gray-500 mt-6">
+            Already have an account?{' '}
+            <Link
+              to="/parent/login"
+              className="text-kv-blue font-bold hover:underline"
+            >
+              Sign in
+            </Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
