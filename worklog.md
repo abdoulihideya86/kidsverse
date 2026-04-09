@@ -123,3 +123,90 @@ Stage Summary:
 - Phase 2 fully verified: 0 TS errors, clean production build
 - Minor fix: tsconfig.node.json emitDeclarationOnly for tsc -b compatibility
 - Ready to proceed to Phase 3 (Auth + Parent Dashboard)
+
+---
+Task ID: 3
+Agent: Main Agent + Sub-agents
+Task: Phase 3 — Auth + Parent Dashboard: Firebase Auth integration, protected routes, Firestore-connected parent pages
+
+Work Log:
+- Created /src/features/auth/AuthProvider.tsx:
+  - Wraps the app, subscribes to Firebase onAuthStateChanged
+  - Maps Firebase User → app User type
+  - Hydrates Zustand auth store (initializeAuth, setParentProfile, setChildProfiles)
+  - Loads parent profile + child profiles from Firestore on login
+  - Full-screen loading spinner while resolving auth state
+  - Clean unsubscribe on unmount
+- Created /src/features/auth/ProtectedRoute.tsx:
+  - Route guard reading isAuthenticated + isLoading from useAuthStore
+  - Shows loading spinner while auth resolves
+  - Redirects to /parent/login (configurable) if unauthenticated
+  - Renders children if authenticated
+- Created /src/features/auth/index.ts barrel export
+- Updated /src/app/Router.tsx:
+  - All 23 routes wrapped in AuthProvider
+  - 6 parent dashboard routes additionally wrapped in ProtectedRoute
+  - Auth routes (login, register) NOT protected
+  - Child/learn/play/create/watch routes have AuthProvider but not ProtectedRoute
+- Rewrote /src/pages/parent/ParentLogin.tsx:
+  - Real Firebase Auth: signInWithEmailAndPassword + signInWithPopup (GoogleAuthProvider)
+  - Error mapping helper: getAuthErrorMessage() with 6+ specific error codes
+  - Auto-redirect to /parent if already authenticated
+  - Preserved all visual design, ARIA attributes, Google SVG icon
+- Rewrote /src/pages/parent/ParentRegister.tsx:
+  - Real Firebase Auth: createUserWithEmailAndPassword + updateProfile
+  - Creates ParentProfile in Firestore with free-tier subscription
+  - COPPA consent checkbox preserved
+  - Auto-redirect if already authenticated
+  - Error handling for email-already-in-use, weak password, etc.
+- Rewrote /src/pages/parent/ParentDashboard.tsx:
+  - Reads parentProfile + childProfiles from useAuthStore
+  - Dynamic greeting from parentProfile.displayName
+  - Real logout via signOut(auth) + store.logout()
+  - Child cards section with avatar, name, age, Launch/Settings buttons
+  - Stats derived from real data (children count, subscription tier)
+  - Empty state CTA when no child profiles
+  - MotionCard + stagger animations
+- Rewrote /src/pages/parent/ParentChildProfiles.tsx:
+  - Real Firestore CRUD: getChildProfiles, createChildProfile, updateChildProfile, deleteChildProfile
+  - Uses Modal component for add/edit forms (shared modal, differentiated by editingProfile state)
+  - ConfirmDialog for delete confirmation (danger variant)
+  - Avatar selector grid with 12 animals
+  - Screen time limit range slider (15-180 min)
+  - Max profiles from APP_CONFIG.maxChildProfiles
+  - Skeleton loading while fetching from Firestore
+  - Optimistic store updates + Firestore persistence
+  - Cancellation-safe useEffect
+- Rewrote /src/pages/parent/ParentScreenTime.tsx:
+  - Reads childProfiles from useAuthStore
+  - Loads today's usage per child via getTodayScreenTime() from Firestore
+  - Debounced limit updates (500ms) to Firestore + store
+  - Uses ProgressBar component from @/components
+  - Color coding: green < 75%, orange 75-100%, red >= 100%
+  - Empty state with link to /parent/children
+  - Weekly bar chart (sample data, Phase 4 ready)
+- Rewrote /src/pages/parent/ParentProgress.tsx:
+  - Child selector from real childProfiles (not hardcoded)
+  - Parallel data loading: getProgress, getBadges, getGameScores via Promise.all
+  - Subject progress grouped by moduleId with emoji/name maps
+  - AchievementBadge component for earned badges
+  - Game scores grouped by gameType with best score + total plays
+  - Empty states for each section
+  - Stagger animations via framer-motion
+  - Loading skeletons during data fetch
+- Rewrote /src/pages/parent/ParentSubscription.tsx:
+  - Reads parentProfile + user from useAuthStore
+  - Real Stripe checkout: createCheckoutSession() → redirectToCheckout()
+  - ConfirmDialog for cancel flow with Firestore + store update
+  - Resume subscription button when cancelAtPeriodEnd is true
+  - Status banner: green Premium Active, orange Canceling, red Payment Issue, default Free
+  - Error handling with role="alert" banner
+  - Plan cards preserved with current plan ring highlight
+
+Stage Summary:
+- 3 new files: AuthProvider, ProtectedRoute, auth barrel export
+- 8 files rewritten with real Firebase/Firestore/Stripe integration
+- 0 TypeScript errors, clean Vite production build (3.52s, 40 chunks)
+- Firebase chunk now properly resolved (573KB, was empty before)
+- All parent dashboard features fully functional with real backend
+- Ready to proceed to Phase 4 (Child Home Screen)

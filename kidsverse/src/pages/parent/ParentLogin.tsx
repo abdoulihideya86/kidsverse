@@ -1,12 +1,40 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { FirebaseError } from 'firebase/app';
+import { auth } from '@/lib/firebase';
+import { useAuthStore } from '@/store';
+
+function getAuthErrorMessage(code: string): string {
+  switch (code) {
+    case 'auth/user-not-found':
+      return 'No account found with this email. Please register first.';
+    case 'auth/wrong-password':
+      return 'Incorrect password. Please try again.';
+    case 'auth/invalid-email':
+      return 'Please enter a valid email address.';
+    case 'auth/invalid-credential':
+      return 'Invalid email or password. Please try again.';
+    case 'auth/popup-closed-by-user':
+      return 'Sign-in was cancelled. Please try again.';
+    default:
+      return 'Something went wrong. Please try again.';
+  }
+}
 
 export default function ParentLogin() {
   const navigate = useNavigate();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/parent', { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -16,12 +44,12 @@ export default function ParentLogin() {
       return;
     }
     setLoading(true);
-    // Firebase Auth will be connected in Phase 3
     try {
-      console.log('Login attempt:', email);
+      await signInWithEmailAndPassword(auth, email, password);
       navigate('/parent');
-    } catch {
-      setError('Login failed. Please check your credentials.');
+    } catch (err) {
+      const code = err instanceof FirebaseError ? err.code : '';
+      setError(getAuthErrorMessage(code));
     } finally {
       setLoading(false);
     }
@@ -31,10 +59,11 @@ export default function ParentLogin() {
     setLoading(true);
     setError('');
     try {
-      console.log('Google sign-in attempt');
+      await signInWithPopup(auth, new GoogleAuthProvider());
       navigate('/parent');
-    } catch {
-      setError('Google sign-in failed. Please try again.');
+    } catch (err) {
+      const code = err instanceof FirebaseError ? err.code : '';
+      setError(getAuthErrorMessage(code));
     } finally {
       setLoading(false);
     }

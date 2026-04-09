@@ -3,6 +3,7 @@
 // ──────────────────────────────────────────────
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppLayout } from '@/app/AppLayout';
+import { AuthProvider, ProtectedRoute } from '@/features/auth';
 
 // ── Lazy-loaded pages ──
 import { lazy, Suspense } from 'react';
@@ -71,135 +72,252 @@ export const router = createBrowserRouter([
     path: '/',
     element: <AppLayout />,
     children: [
-      // ── Redirect to parent dashboard ──
-      { index: true, element: <Navigate to="/parent/login" replace /> },
+      // ── Redirect to parent login ──
+      {
+        index: true,
+        element: (
+          <AuthProvider>
+            <Navigate to="/parent/login" replace />
+          </AuthProvider>
+        ),
+      },
 
-      // ── Parent Auth ──
+      // ── Parent Auth (not protected) ──
       {
         path: 'parent/login',
-        element: <SuspenseWrapper><ParentLogin /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><ParentLogin /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
       {
         path: 'parent/register',
-        element: <SuspenseWrapper><ParentRegister /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><ParentRegister /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
 
       // ── Parent Dashboard (protected) ──
       {
         path: 'parent',
-        element: <SuspenseWrapper><ParentDashboard /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <ProtectedRoute>
+              <SuspenseWrapper><ParentDashboard /></SuspenseWrapper>
+            </ProtectedRoute>
+          </AuthProvider>
+        ),
       },
       {
         path: 'parent/children',
-        element: <SuspenseWrapper><ParentChildProfiles /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <ProtectedRoute>
+              <SuspenseWrapper><ParentChildProfiles /></SuspenseWrapper>
+            </ProtectedRoute>
+          </AuthProvider>
+        ),
       },
       {
         path: 'parent/screen-time',
-        element: <SuspenseWrapper><ParentScreenTime /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <ProtectedRoute>
+              <SuspenseWrapper><ParentScreenTime /></SuspenseWrapper>
+            </ProtectedRoute>
+          </AuthProvider>
+        ),
       },
       {
         path: 'parent/progress',
-        element: <SuspenseWrapper><ParentProgress /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <ProtectedRoute>
+              <SuspenseWrapper><ParentProgress /></SuspenseWrapper>
+            </ProtectedRoute>
+          </AuthProvider>
+        ),
       },
       {
         path: 'parent/subscription',
-        element: <SuspenseWrapper><ParentSubscription /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <ProtectedRoute>
+              <SuspenseWrapper><ParentSubscription /></SuspenseWrapper>
+            </ProtectedRoute>
+          </AuthProvider>
+        ),
       },
       {
         path: 'parent/videos',
-        element: <SuspenseWrapper><ParentVideoManager /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <ProtectedRoute>
+              <SuspenseWrapper><ParentVideoManager /></SuspenseWrapper>
+            </ProtectedRoute>
+          </AuthProvider>
+        ),
       },
 
       // ── Child Home Screen ──
       {
         path: 'kids/:profileId',
-        element: <SuspenseWrapper><ChildHome /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><ChildHome /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
 
       // ── Learning Modules ──
       {
         path: 'learn/alphabet/:profileId',
-        element: <SuspenseWrapper><AlphabetModule /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><AlphabetModule /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
       {
         path: 'learn/numbers/:profileId',
-        element: <SuspenseWrapper><NumbersModule /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><NumbersModule /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
       {
         path: 'learn/colors-shapes/:profileId',
-        element: <SuspenseWrapper><ColorsShapesModule /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><ColorsShapesModule /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
       {
         path: 'learn/science/:profileId',
-        element: <SuspenseWrapper><ScienceModule /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><ScienceModule /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
 
       // ── Games ──
       {
         path: 'play/memory-match/:profileId',
-        element: <SuspenseWrapper><MemoryMatch /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><MemoryMatch /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
       {
         path: 'play/puzzle/:profileId',
-        element: <SuspenseWrapper><PuzzleBuilder /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><PuzzleBuilder /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
       {
         path: 'play/spelling-bee/:profileId',
-        element: <SuspenseWrapper><SpellingBee /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><SpellingBee /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
       {
         path: 'play/math-challenge/:profileId',
-        element: <SuspenseWrapper><MathChallenge /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><MathChallenge /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
 
       // ── Stories ──
       {
         path: 'stories/:profileId',
-        element: <SuspenseWrapper><StoriesLibrary /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><StoriesLibrary /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
       {
         path: 'stories/:profileId/:storyId',
-        element: <SuspenseWrapper><StoryViewer /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><StoryViewer /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
 
       // ── Creative Studio ──
       {
         path: 'create/draw/:profileId',
-        element: <SuspenseWrapper><DrawingCanvas /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><DrawingCanvas /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
       {
         path: 'create/coloring/:profileId',
-        element: <SuspenseWrapper><ColoringPages /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><ColoringPages /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
       {
         path: 'create/gallery/:profileId',
-        element: <SuspenseWrapper><DrawingGallery /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><DrawingGallery /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
 
       // ── Video Section ──
       {
         path: 'watch/:profileId',
-        element: <SuspenseWrapper><VideoCategories /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><VideoCategories /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
       {
         path: 'watch/:profileId/:videoId',
-        element: <SuspenseWrapper><VideoPlayer /></SuspenseWrapper>,
+        element: (
+          <AuthProvider>
+            <SuspenseWrapper><VideoPlayer /></SuspenseWrapper>
+          </AuthProvider>
+        ),
       },
 
       // ── 404 ──
       {
         path: '*',
         element: (
-          <div className="kv-page flex flex-col items-center justify-center gap-6">
-            <h1 className="text-6xl font-display text-kv-blue">404</h1>
-            <p className="text-xl text-kv-gray-500">Oops! This page went on an adventure.</p>
-            <a
-              href="/"
-              className="kv-button-base bg-kv-blue text-white px-8 py-3 text-lg"
-            >
-              Go Home
-            </a>
-          </div>
+          <AuthProvider>
+            <div className="kv-page flex flex-col items-center justify-center gap-6">
+              <h1 className="text-6xl font-display text-kv-blue">404</h1>
+              <p className="text-xl text-kv-gray-500">Oops! This page went on an adventure.</p>
+              <a
+                href="/"
+                className="kv-button-base bg-kv-blue text-white px-8 py-3 text-lg"
+              >
+                Go Home
+              </a>
+            </div>
+          </AuthProvider>
         ),
       },
     ],

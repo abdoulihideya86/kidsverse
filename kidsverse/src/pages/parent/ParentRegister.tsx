@@ -1,8 +1,30 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { FirebaseError } from 'firebase/app';
+import { auth } from '@/lib/firebase';
+import { createParentProfile } from '@/lib/firestore';
+import { useAuthStore } from '@/store';
+import type { Subscription } from '@/types';
+
+function getAuthErrorMessage(code: string): string {
+  switch (code) {
+    case 'auth/email-already-in-use':
+      return 'An account with this email already exists.';
+    case 'auth/invalid-email':
+      return 'Please enter a valid email address.';
+    case 'auth/weak-password':
+      return 'Password is too weak. Please use at least 8 characters.';
+    case 'auth/operation-not-allowed':
+      return 'Email/password sign-up is not enabled. Please contact support.';
+    default:
+      return 'Something went wrong. Please try again.';
+  }
+}
 
 export default function ParentRegister() {
   const navigate = useNavigate();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -12,6 +34,12 @@ export default function ParentRegister() {
   const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   const passwordMinLength = 8;
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/parent', { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,10 +64,35 @@ export default function ParentRegister() {
 
     setLoading(true);
     try {
-      console.log('Register attempt:', email);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const { uid } = userCredential.user;
+
+      await updateProfile(userCredential.user, { displayName });
+
+      const subscription: Subscription = {
+        tier: 'free',
+        status: 'active',
+        stripeCustomerId: null,
+        stripeSubscriptionId: null,
+        stripePriceId: null,
+        currentPeriodStart: null,
+        currentPeriodEnd: null,
+        cancelAtPeriodEnd: false,
+      };
+
+      await createParentProfile({
+        uid,
+        email,
+        displayName,
+        photoURL: null,
+        childProfileIds: [],
+        subscription,
+      });
+
       navigate('/parent');
-    } catch {
-      setError('Registration failed. Please try again.');
+    } catch (err) {
+      const code = err instanceof FirebaseError ? err.code : '';
+      setError(getAuthErrorMessage(code));
     } finally {
       setLoading(false);
     }

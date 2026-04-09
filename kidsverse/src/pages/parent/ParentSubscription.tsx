@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { SubscriptionTier } from '@/types';
+import { useAuthStore } from '@/store';
+import { updateParentProfile } from '@/lib/firestore';
+import { createCheckoutSession, redirectToCheckout } from '@/lib/stripe';
+import { Badge, ConfirmDialog } from '@/components';
+import { motion } from 'framer-motion';
+import type { SubscriptionTier, Subscription } from '@/types';
 
 interface PlanFeature {
   text: string;
@@ -69,21 +74,123 @@ const plans: PricingPlan[] = [
 
 export default function ParentSubscription() {
   const navigate = useNavigate();
-  const [currentTier, setCurrentTier] = useState<SubscriptionTier>('free');
-  const [loading, setLoading] = useState(false);
+  const { user, parentProfile } = useAuthStore();
 
+  const subscription: Subscription = parentProfile?.subscription ?? {
+    tier: 'free',
+    status: 'inactive',
+    stripeCustomerId: null,
+    stripeSubscriptionId: null,
+    stripePriceId: null,
+    currentPeriodStart: null,
+    currentPeriodEnd: null,
+    cancelAtPeriodEnd: false,
+  };
+
+  const currentTier: SubscriptionTier = subscription.tier ?? 'free';
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
+  const [cancelLoading, setCancelLoading] = useState(false);
+
+  // ── Auth guard ──
+  if (!user || !parentProfile) {
+    return (
+      <div className="kv-page flex items-center justify-center min-h-[60vh]">
+        <div className="kv-skeleton w-full max-w-md h-64 rounded-3xl" aria-label="Loading subscription page" />
+      </div>
+    );
+  }
+
+  // ── Stripe checkout ──
   const handleUpgrade = async () => {
     setLoading(true);
-    // Stripe checkout will be connected in Phase 10
-    console.log('Initiating Stripe checkout for Premium plan');
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setCurrentTier('premium');
-    setLoading(false);
+    setError(null);
+    try {
+      const session = await createCheckoutSession({
+        priceId: 'price_premium_monthly',
+        parentId: user.uid,
+        mode: 'subscription',
+      });
+      if (session?.url) {
+        await redirectToCheckout(session.url);
+      } else {
+        setError('Unable to start checkout. Please try again.');
+      }
+    } catch {
+      setError('Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleCancel = () => {
-    setCurrentTier('free');
+  // ── Cancel subscription ──
+  const handleCancel = async () => {
+    setCancelLoading(true);
+    try {
+      const updated: Subscription = { ...subscription, cancelAtPeriodEnd: true };
+      await updateParentProfile(user.uid, { subscription: updated });
+      useAuthStore.getState().setSubscription(updated);
+      setShowCancelDialog(false);
+    } catch {
+      // Silently fail — user can retry
+    } finally {
+      setCancelLoading(false);
+    }
   };
+
+  // ── Resume subscription ──
+  const handleResume = async () => {
+    setCancelLoading(true);
+    try {
+      const updated: Subscription = { ...subscription, cancelAtPeriodEnd: false };
+      await updateParentProfile(user.uid, { subscription: updated });
+      useAuthStore.getState().setSubscription(updated);
+    } catch {
+      // Silently fail — user can retry
+    } finally {
+      setCancelLoading(false);
+    }
+  };
+
+  // ── Status banner logic ──
+  const isPremium = currentTier === 'premium';
+  const isActive = subscription.status === 'active';
+  const isCanceling = subscription.cancelAtPeriodEnd;
+  const isPastDue = subscription.status === 'past_due';
+
+  const statusBanner = (() => {
+    if (isPremium && isActive && !isCanceling) {
+      return (
+        <Badge variant="success" size="lg" icon="✓">
+          Premium Active
+        </Badge>
+      );
+    }
+    if (isPremium && isCanceling) {
+      const dateSuffix = subscription.currentPeriodEnd
+        ? ` — ${subscription.currentPeriodEnd.toLocaleDateString()}`
+        : '';
+      return (
+        <Badge variant="warning" size="lg" icon="⏳">
+          {`Canceling at end of billing period${dateSuffix}`}
+        </Badge>
+      );
+    }
+    if (isPremium && isPastDue) {
+      return (
+        <Badge variant="danger" size="lg" icon="⚠">
+          Payment Issue — please update your billing
+        </Badge>
+      );
+    }
+    return (
+      <Badge variant="default" size="lg">
+        Free Plan
+      </Badge>
+    );
+  })();
 
   return (
     <div className="kv-page">
@@ -100,6 +207,34 @@ export default function ParentSubscription() {
           Current plan: <span className="font-bold text-kv-purple capitalize">{currentTier}</span>
         </p>
       </header>
+
+      {/* Status Banner */}
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-wrap items-center gap-3 mb-6"
+        role="status"
+        aria-live="polite"
+      >
+        {statusBanner}
+        {subscription.currentPeriodEnd && isPremium && !isCanceling && (
+          <span className="text-sm text-kv-gray-400">
+            Renews {subscription.currentPeriodEnd.toLocaleDateString()}
+          </span>
+        )}
+      </motion.div>
+
+      {/* Error Banner */}
+      {error && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-6 kv-card border-2 border-kv-red p-4"
+          role="alert"
+        >
+          <p className="text-sm text-kv-red font-bold">{error}</p>
+        </motion.div>
+      )}
 
       {/* Pricing Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
@@ -118,7 +253,10 @@ export default function ParentSubscription() {
               )}
 
               <div className="text-center mb-6">
-                <span className={`text-5xl block mb-3 ${plan.bgColor} w-20 h-20 rounded-full mx-auto flex items-center justify-center`} aria-hidden="true">
+                <span
+                  className={`text-5xl block mb-3 ${plan.bgColor} w-20 h-20 rounded-full mx-auto flex items-center justify-center`}
+                  aria-hidden="true"
+                >
                   {plan.tier === 'free' ? '🎁' : '⭐'}
                 </span>
                 <h2 className={`text-2xl font-display ${plan.color}`}>{plan.name}</h2>
@@ -134,10 +272,15 @@ export default function ParentSubscription() {
               <ul className="space-y-3 mb-6" aria-label={`${plan.name} plan features`}>
                 {plan.features.map((feature) => (
                   <li key={feature.text} className="flex items-start gap-3 text-sm">
-                    <span className={`flex-shrink-0 mt-0.5 ${feature.included ? 'text-kv-green' : 'text-kv-gray-300'}`} aria-hidden="true">
+                    <span
+                      className={`flex-shrink-0 mt-0.5 ${feature.included ? 'text-kv-green' : 'text-kv-gray-300'}`}
+                      aria-hidden="true"
+                    >
                       {feature.included ? '✓' : '✕'}
                     </span>
-                    <span className={feature.included ? 'text-kv-gray-700' : 'text-kv-gray-400'}>
+                    <span
+                      className={feature.included ? 'text-kv-gray-700' : 'text-kv-gray-400'}
+                    >
                       {feature.text}
                     </span>
                   </li>
@@ -154,7 +297,12 @@ export default function ParentSubscription() {
                     ? 'bg-kv-purple text-white'
                     : 'bg-kv-gray-200 text-kv-gray-600'
                 } disabled:opacity-50`}
-                aria-label={isCurrent ? `${plan.name} plan is currently active` : `Upgrade to ${plan.name} plan`}
+                aria-label={
+                  isCurrent
+                    ? `${plan.name} plan is currently active`
+                    : `Upgrade to ${plan.name} plan`
+                }
+                aria-busy={loading && plan.tier === 'premium'}
               >
                 {isCurrent ? 'Current Plan' : loading ? 'Processing...' : 'Upgrade Now'}
               </button>
@@ -163,22 +311,57 @@ export default function ParentSubscription() {
         })}
       </div>
 
-      {/* Cancel Section */}
-      {currentTier === 'premium' && (
+      {/* Cancel / Resume Section */}
+      {isPremium && (
         <div className="kv-card mt-8 text-center max-w-lg mx-auto border-2 border-kv-orange">
-          <h3 className="text-lg font-bold text-kv-orange mb-2">Want to cancel?</h3>
-          <p className="text-sm text-kv-gray-500 mb-4">
-            You can cancel anytime. Your premium features will remain active until the end of your billing period.
-          </p>
-          <button
-            onClick={handleCancel}
-            className="kv-button-base bg-kv-gray-200 text-kv-gray-600 px-6 py-2"
-            aria-label="Cancel premium subscription"
-          >
-            Cancel Subscription
-          </button>
+          {!isCanceling ? (
+            <>
+              <h3 className="text-lg font-bold text-kv-orange mb-2">Want to cancel?</h3>
+              <p className="text-sm text-kv-gray-500 mb-4">
+                You can cancel anytime. Your premium features will remain active until the end of
+                your billing period.
+              </p>
+              <button
+                onClick={() => setShowCancelDialog(true)}
+                className="kv-button-base bg-kv-gray-200 text-kv-gray-600 px-6 py-2"
+                aria-label="Cancel premium subscription"
+              >
+                Cancel Subscription
+              </button>
+            </>
+          ) : (
+            <>
+              <h3 className="text-lg font-bold text-kv-green mb-2">Resuming your subscription?</h3>
+              <p className="text-sm text-kv-gray-500 mb-4">
+                Your subscription is set to cancel at the end of your current billing period. Click
+                below to keep your premium benefits.
+              </p>
+              <button
+                onClick={handleResume}
+                disabled={cancelLoading}
+                className="kv-button-base bg-kv-green text-white px-6 py-2 disabled:opacity-50"
+                aria-label="Resume premium subscription"
+                aria-busy={cancelLoading}
+              >
+                {cancelLoading ? 'Processing...' : 'Resume Subscription'}
+              </button>
+            </>
+          )}
         </div>
       )}
+
+      {/* Cancel Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={showCancelDialog}
+        onClose={() => setShowCancelDialog(false)}
+        onConfirm={handleCancel}
+        variant="danger"
+        title="Cancel Premium?"
+        message="Your premium features will remain active until the end of your billing period. Are you sure?"
+        confirmLabel="Yes, Cancel"
+        cancelLabel="Keep Premium"
+        loading={cancelLoading}
+      />
     </div>
   );
 }
