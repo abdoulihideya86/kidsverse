@@ -22,14 +22,7 @@ Work Log:
 - Created AppLayout with AnimatePresence and skip-to-content link
 - Set up React Query provider
 - Created custom hooks: useAgeAdaptiveConfig, useSoundEffects
-- Created all 24 page components with full functionality:
-  - Parent (8): Login, Register, Dashboard, ChildProfiles, ScreenTime, Progress, Subscription, VideoManager
-  - Kids (1): ChildHome with animated mascot
-  - Learn (4): Alphabet (26 letter cards + Web Audio API), Numbers (counting game), ColorsShapes (identification), Science (expandable fact cards)
-  - Play (4): MemoryMatch (3 difficulty levels), PuzzleBuilder (3x3 swap), SpellingBee (Web Speech API), MathChallenge (timed)
-  - Stories (2): StoriesLibrary (filters + favorites), StoryViewer (page-flip + read-aloud)
-  - Create (3): DrawingCanvas (HTML5 Canvas with tools), ColoringPages (SVG fill), DrawingGallery
-  - Watch (2): VideoCategories (PIN gate), VideoPlayer (YouTube iframe)
+- Created all 24 page components with full functionality
 - Fixed all TypeScript strict mode errors (54 errors → 0)
 - Verified Vite production build succeeds (2.29s, all 24 chunks generated)
 - Created favicon SVG, .gitignore, .eslintrc.cjs
@@ -37,6 +30,79 @@ Work Log:
 Stage Summary:
 - Complete Phase 1 scaffold with 41 source files + 10 config files
 - Zero TypeScript errors, clean production build
-- All 24 routes defined and functional with real implementations (no skeleton/placeholder components)
-- COPPA-compliant CSP headers, skip-to-content, ARIA labels on all interactive elements
-- Ready for Phase 2 (design system refinement and base UI components)
+- All 24 routes defined and functional with real implementations
+
+---
+Task ID: 2
+Agent: Main Agent
+Task: Phase 2 — Design System: enhanced tokens, global CSS, and reusable base component library
+
+Work Log:
+- Enhanced /src/styles/tokens.ts with component-level variant maps:
+  - buttonVariants (8 variants: primary, secondary, success, warning, danger, ghost, premium, rainbow)
+  - buttonSizes (6 sizes: xs, sm, md, lg, xl, toddler)
+  - cardVariants (4 variants: default, elevated, interactive, flat) + 6 gradient presets
+  - cardPaddings (5 levels: none, sm, md, lg, xl)
+  - badgeVariants (8 variants: default, primary, success, warning, danger, info, premium, achievement)
+  - badgeSizes (3 sizes: sm, md, lg)
+  - progressBarVariants (8 colors), progressBarHeights (4 sizes)
+  - modalSizes (5 sizes: sm, md, lg, xl, fullscreen)
+  - motionPresets (10 presets: fast, normal, slow, spring, bounce, slideUp, slideDown, slideLeft, slideRight, fade, scale, pop)
+  - avatarSizes (5 sizes: xs, sm, md, lg, xl)
+  - breakpoints (JS reference)
+  - Added semantic light color variants (successLight, warningLight, errorLight, infoLight)
+  - Added toast/tooltip shadow presets
+- Enhanced /src/styles/global.css:
+  - Added ::selection styling, prefers-reduced-motion media query
+  - Added kv-card-elevated, kv-card-flat component classes
+  - Added kv-center layout utility
+  - Added kv-skeleton loading animation class
+  - Added kv-glass morphism utility
+  - Added kv-chip/kv-chip-active tag components
+  - Added 8 gradient utility classes (blue, green, orange, purple, pink, teal, rainbow)
+  - Added 3 text gradient utilities (blue, rainbow, gold)
+  - Added kv-safe-bottom/kv-safe-top safe-area padding utilities
+- Created /src/components/ui/Button.tsx:
+  - Static Button with 8 variants, 6 sizes, loading spinner, left/right icon slots
+  - MotionButton wrapper with Framer Motion whileHover/whileTap animations
+  - Full forwardRef, aria-busy when loading, disabled state
+- Created /src/components/ui/Card.tsx:
+  - Static Card with 4 variants, 6 gradients, 5 padding levels, hoverable prop
+  - MotionCard with spring animations
+  - CardHeader, CardBody, CardFooter sub-components
+- Created /src/components/ui/Badge.tsx:
+  - Badge with 8 variants, 3 sizes, icon, removable with X button, pulse animation
+  - AchievementBadge (large gamification badge with lock/unlock states, emoji, earned date)
+  - CategoryBadge (filter toggle with active/inactive states)
+- Created /src/components/ui/ProgressBar.tsx:
+  - ProgressBar with 8 color variants, 4 sizes, 3 label positions (top/right/inside), animated fill, striped option
+  - StarRating with interactive mode, configurable max stars, 3 sizes, onChange callback
+  - StepIndicator for multi-step flows with labels, completed/current/pending states
+- Created /src/components/ui/Modal.tsx:
+  - Modal with focus trap, Escape key handling, scroll lock, 5 sizes, overlay click close
+  - spring animation (scale + fade), footer slot, preventScroll option
+  - ConfirmDialog convenience wrapper with danger/warning/info variants, loading state
+- Created /src/components/ui/SoundButton.tsx:
+  - SoundButton with sound/music toggle, 3 sizes, animated whileHover/whileTap
+  - SoundToggleBar (horizontal group of both toggles)
+- Created /src/components/ui/Avatar.tsx:
+  - Avatar with 5 sizes, animal emoji, age-adaptive tap targets, selection ring, name label
+  - AvatarSelector grid component with 12 animals, 4/6 column layout, selection highlight
+- Created /src/components/icons/index.tsx:
+  - 16 SVG icon components: ArrowLeft, ArrowRight, Close, Menu, Home, Check, Alert, Error, Info, Delete, Edit, Add, Star (filled/outline), Clock, Volume (on/off), Spinner
+  - All icons: properly sized, colored, labeled for accessibility
+- Created /src/components/animations/index.tsx:
+  - 7 variant presets: fade, slideUp, slideDown, slideLeft, slideRight, pop, stagger
+  - pageVariants + pageTransition for route animations
+  - floatingAnimation, wiggleAnimation, pulseGlowAnimation for idle loops
+  - AnimatedContainer wrapper component with 6 animation types
+  - StaggerGrid + StaggerItem for list/grid stagger animations
+- Created /src/components/index.ts barrel export file
+- Fixed all TypeScript errors (Framer Motion type conflicts, non-null assertions)
+- Verified: 0 TS errors, clean Vite build (2.89s)
+
+Stage Summary:
+- 10 new component files created (7 UI + 1 icons + 1 animations + 1 barrel)
+- 2 enhanced foundation files (tokens.ts, global.css)
+- Every component: fully typed, accessible (ARIA, keyboard, focus), child-safe
+- Design system ready for all 11 phases of feature development
