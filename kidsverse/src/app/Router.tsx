@@ -4,6 +4,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppLayout } from '@/app/AppLayout';
 import { AuthProvider, ProtectedRoute } from '@/features/auth';
+import { ChildProfileResolver } from '@/features/child';
 
 // ── Lazy-loaded pages ──
 import { lazy, Suspense } from 'react';
@@ -167,7 +168,9 @@ export const router = createBrowserRouter([
         path: 'kids/:profileId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><ChildHome /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><ChildHome /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
@@ -177,7 +180,9 @@ export const router = createBrowserRouter([
         path: 'learn/alphabet/:profileId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><AlphabetModule /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><AlphabetModule /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
@@ -185,7 +190,9 @@ export const router = createBrowserRouter([
         path: 'learn/numbers/:profileId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><NumbersModule /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><NumbersModule /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
@@ -193,7 +200,9 @@ export const router = createBrowserRouter([
         path: 'learn/colors-shapes/:profileId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><ColorsShapesModule /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><ColorsShapesModule /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
@@ -201,7 +210,9 @@ export const router = createBrowserRouter([
         path: 'learn/science/:profileId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><ScienceModule /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><ScienceModule /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
@@ -211,7 +222,9 @@ export const router = createBrowserRouter([
         path: 'play/memory-match/:profileId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><MemoryMatch /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><MemoryMatch /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
@@ -219,7 +232,9 @@ export const router = createBrowserRouter([
         path: 'play/puzzle/:profileId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><PuzzleBuilder /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><PuzzleBuilder /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
@@ -227,7 +242,9 @@ export const router = createBrowserRouter([
         path: 'play/spelling-bee/:profileId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><SpellingBee /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><SpellingBee /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
@@ -235,7 +252,9 @@ export const router = createBrowserRouter([
         path: 'play/math-challenge/:profileId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><MathChallenge /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><MathChallenge /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
@@ -245,7 +264,9 @@ export const router = createBrowserRouter([
         path: 'stories/:profileId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><StoriesLibrary /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><StoriesLibrary /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
@@ -253,7 +274,9 @@ export const router = createBrowserRouter([
         path: 'stories/:profileId/:storyId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><StoryViewer /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><StoryViewer /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
@@ -263,7 +286,9 @@ export const router = createBrowserRouter([
         path: 'create/draw/:profileId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><DrawingCanvas /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><DrawingCanvas /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
@@ -271,7 +296,9 @@ export const router = createBrowserRouter([
         path: 'create/coloring/:profileId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><ColoringPages /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><ColoringPages /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
@@ -279,7 +306,9 @@ export const router = createBrowserRouter([
         path: 'create/gallery/:profileId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><DrawingGallery /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><DrawingGallery /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
@@ -289,7 +318,9 @@ export const router = createBrowserRouter([
         path: 'watch/:profileId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><VideoCategories /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><VideoCategories /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
@@ -297,7 +328,9 @@ export const router = createBrowserRouter([
         path: 'watch/:profileId/:videoId',
         element: (
           <AuthProvider>
-            <SuspenseWrapper><VideoPlayer /></SuspenseWrapper>
+            <ChildProfileResolver>
+              <SuspenseWrapper><VideoPlayer /></SuspenseWrapper>
+            </ChildProfileResolver>
           </AuthProvider>
         ),
       },
