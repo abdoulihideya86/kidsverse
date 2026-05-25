@@ -789,3 +789,50 @@ Stage Summary:
 - localStorage integration: save/load drawings
 - 0 TypeScript errors, clean production build
 - Phase 8 Creative Studio: COMPLETE (3/3 files production-ready)
+---
+Task ID: 9
+Agent: Main Agent
+Task: Phase 9 — Testing: Install Vitest, write 173 tests across utilities, stores, hooks, and components
+
+Work Log:
+- Installed testing dependencies: vitest@4, @testing-library/react@14, @testing-library/jest-dom@6, @testing-library/user-event@14, jsdom, @types/node
+- Created vitest.config.ts with React SWC plugin, jsdom environment, path aliases, deps.inline for React/framer-motion
+- Created src/__tests__/setup.ts with matchMedia mock, IntersectionObserver mock, console.error suppression
+- Added "test", "test:watch", "test:coverage" scripts to package.json
+- Updated tsconfig.json to exclude test files from production build
+- Wrote src/__tests__/utils.test.ts (38 tests):
+  - cn(), generateId(), formatDate(), formatNumber(), clamp(), shuffle(), getAgeSegment(), getAgeLabel(), getAvatarEmoji(), getAvatarColor(), calcProgress(), pickRandom(), delay()
+- Wrote src/__tests__/stores/authStore.test.ts (15 tests):
+  - Initial state, initializeAuth, setUser, setParentProfile, setChildProfiles, setActiveChildProfile, addChildProfile, updateChildProfile, removeChildProfile, setSubscription, logout, setLoading
+- Wrote src/__tests__/stores/screenTimeStore.test.ts (12 tests):
+  - Initial state, startSession, endSession, tickMinute (with limit checks), setLimit, loadTodayUsage, resetForNewChild, isBlocked
+- Wrote src/__tests__/stores/soundStore.test.ts (7 tests):
+  - Default state, toggleSound, toggleMusic, setVolume (including clamping to 0/1)
+- Wrote src/__tests__/hooks/useAgeAdaptiveConfig.test.tsx (19 tests):
+  - Segment detection for all ages 2-10, toddler config (showTextLabels=false, showAudioLabels=true, enableTimedChallenges=false, enableReading=false, minTapTargetPx>=64), early-learner config, kid config, tap target size comparison, color count comparison
+- Wrote src/__tests__/components/Button.test.tsx (19 tests):
+  - Button: renders text, onClick, disabled/loading states, aria-busy, left/right icons, fullWidth, variant classes (primary/secondary/danger/success), size classes, disabled click prevention
+  - MotionButton: renders text, onClick, disabled loading
+- Wrote src/__tests__/components/Badge.test.tsx (27 tests):
+  - Badge: renders text, tag name, variant classes (default/primary/success/danger), size classes (sm/lg), icon rendering, aria-hidden, removable button, onRemove click, pulse animation
+  - AchievementBadge: name/description, emoji, locked state, earned state, aria-label, onClick
+  - CategoryBadge: label, emoji, active/inactive styling, aria-pressed, onClick
+- Wrote src/__tests__/components/Modal.test.tsx (13 tests):
+  - Modal: isOpen rendering, role="dialog", aria-modal, close button, showCloseButton, footer, children
+  - ConfirmDialog: title/message rendering, confirm/cancel buttons, custom labels, danger variant styling
+- Wrote src/__tests__/components/ProgressBar.test.tsx (23 tests):
+  - ProgressBar: role="progressbar", aria attributes, value clamping, custom max, variant classes, size classes, label positions (right/top), edge cases (0%/100%)
+  - StarRating: star count, filled/empty rendering, aria-label, all-filled case, interactive mode
+  - StepIndicator: step count, aria-label, step numbers, labels rendering
+- Fixed React version mismatch: @testing-library/react@16 requires React 19, downgraded to v14 for React 18 compatibility
+- Fixed Badge test issues: getByText returned inner span instead of outer Badge span, used container.firstChild instead
+- Fixed StarRating test: regex role query not supported, used querySelectorAll('button') instead
+- Fixed AchievementBadge "Locked" test: text content is "Locked" not "locked"
+- Verified: 173 tests passing, 0 failures, tsc + vite build clean
+
+Stage Summary:
+- 8 test files created with 173 total tests
+- Test coverage: utilities, types, 3 Zustand stores, 1 hook, 4 component files (Button, Badge, ProgressBar, Modal)
+- 0 test failures
+- Production build: tsc -b + vite build → clean (4.47s)
+- Scripts: npm test, npm run test:watch, npm run test:coverage
