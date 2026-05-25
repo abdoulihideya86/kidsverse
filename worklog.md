@@ -741,3 +741,51 @@ Work Log:
 Stage Summary:
 - /home/z/my-project/kidsverse/src/pages/stories/StoryViewer.tsx rewritten (~500 lines)
 - Build passes with 0 TS errors
+---
+Task ID: 8-FINAL
+Agent: Main Agent
+Task: Phase 8 — Complete Creative Studio: Rewrite ColoringPages.tsx and DrawingGallery.tsx from stubs
+
+Work Log:
+- Discovered Phase 8 was only partially complete from previous session (DrawingCanvas was done, ColoringPages and DrawingGallery were still stubs)
+- Rewrote /src/pages/create/ColoringPages.tsx (205 → 784 lines):
+  - 8 SVG coloring pages with 9-10 clickable shapes each (Flower, House, Rocket, Safari, Ocean, Dinosaur, Halloween, Christmas)
+  - Age-adaptive color palettes: 6 colors (toddler), 10 (early-learner), 12 (kid) + custom color picker for kids
+  - Age-filtered pages: toddlers get 3 pages (ageMin=2), early-learners get 5 (+ageMin=3), kids get all 8
+  - Undo support for non-toddlers (20-step undo stack)
+  - Clear with ConfirmDialog for non-toddlers, immediate clear for toddlers
+  - Progress tracking with ProgressBar (blue/green variants)
+  - Page completion detection with celebration overlay
+  - Completed pages tracking with Set<string>
+  - Firestore: upsertProgress on save, awardBadge "Coloring Master" for 3+ completed pages
+  - Sound effects: playClick (color select), playPop (shape fill), playSuccess (page complete)
+  - WCAG: role="radiogroup" on colors/pages, role="button" + tabIndex + onKeyDown on all SVG shapes, aria-live on progress
+  - Design system: Card, MotionButton, Button, Badge, ConfirmDialog, AnimatedContainer, ProgressBar, IconArrowLeft, IconHome
+- Rewrote /src/pages/create/DrawingGallery.tsx (106 → 487 lines):
+  - localStorage integration matching DrawingCanvas.tsx (same STORAGE_KEY, SavedDrawing interface, load/persist helpers)
+  - Filter drawings by activeChildProfile.id
+  - Age-adaptive grid: 1-2 cols (toddler), 2-3 cols (early-learner), 3-4 cols (kid)
+  - Drawing cards with thumbnail, title, relative date, hover action buttons (view/download/delete)
+  - Full-view Modal using design system Modal component with download and delete footer
+  - Delete single with ConfirmDialog (non-toddlers), immediate delete (toddlers)
+  - Clear all with ConfirmDialog (danger variant)
+  - Download as PNG via programmatic <a> element
+  - Empty state with animated floating emoji, CTA buttons
+  - Stats bar with drawing count badge, newest date for kids
+  - Refresh button to reload from localStorage
+  - Deleted feedback toast notification
+  - Relative time helper: "Just now", "X minutes ago", "Yesterday", "X days ago"
+  - Sound effects: playClick (view/delete), playSuccess (download)
+  - WCAG: role="list"/"listitem" on grid/cards, aria-labels on all actions, keyboard navigation (Enter to open)
+  - Design system: Card, MotionCard (asMotion), MotionButton, Button, Badge, Modal, ConfirmDialog, AnimatedContainer, StaggerGrid, StaggerItem, IconArrowLeft, IconHome, IconDelete
+- Fixed 11 TypeScript errors: unused imports (generateId, useMemo, playPop, StaggerGrid/StaggerItem), FillRecord type, ProgressBar variant types (success→green, primary→blue), Badge children type, MotionCard asMotion prop, StaggerGrid role prop
+- Build verification: tsc -b → 0 errors, vite build → clean (4.18s, 41 chunks)
+
+Stage Summary:
+- 2 files rewritten: ColoringPages.tsx (784 lines), DrawingGallery.tsx (487 lines)
+- 8 coloring pages with ~75 total clickable SVG shapes
+- Full age-adaptive behavior across all 3 segments
+- Firestore integration: progress tracking + badge awards
+- localStorage integration: save/load drawings
+- 0 TypeScript errors, clean production build
+- Phase 8 Creative Studio: COMPLETE (3/3 files production-ready)
