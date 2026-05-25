@@ -30,6 +30,5 @@
     }
   },
   "include": ["src", "vite-env.d.ts"],
-  "exclude": ["src/__tests__/**", "src/**/*.test.{ts,tsx}"],
-  "references": [{ "path": "./tsconfig.node.json" }]
+  "exclude": ["src/__tests__/**", "src/**/*.test.{ts,tsx}"]
 }
