@@ -6,7 +6,7 @@
 // ──────────────────────────────────────────────
 import { useEffect, type ReactNode } from 'react';
 import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, isFirebaseConfigured } from '@/lib/firebase';
 import { getParentProfile, getChildProfiles } from '@/lib/firestore';
 import { useAuthStore } from '@/store';
 import type { User } from '@/types';
@@ -32,6 +32,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const { isLoading } = useAuthStore();
 
   useEffect(() => {
+    // Graceful degradation when Firebase is not configured
+    if (!isFirebaseConfigured || !auth) {
+      console.warn('KidsVerse: Firebase not configured. Running in demo mode.');
+      useAuthStore.getState().setLoading(false);
+      return;
+    }
+
     const {
       initializeAuth,
       logout,

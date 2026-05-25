@@ -16,6 +16,7 @@ import {
   type FirebaseStorage,
 } from 'firebase/storage';
 
+// ── Config Validation ──
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -26,39 +27,40 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-export const app = initializeApp(firebaseConfig);
+/** True when all required Firebase env vars are present */
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey &&
+  firebaseConfig.projectId &&
+  firebaseConfig.appId
+);
+
+// ── App ──
+export const app = isFirebaseConfigured
+  ? initializeApp(firebaseConfig)
+  : null;
 
 // ── Auth ──
-export const auth: Auth = getAuth(app);
-if (import.meta.env.DEV) {
-  // Uncomment to use local emulators during development
-  // connectAuthEmulator(auth, 'http://localhost:9099');
-}
+export const auth: Auth | null = app ? getAuth(app) : null;
 
 // ── Firestore ──
-export const db: Firestore = getFirestore(app);
-if (import.meta.env.DEV) {
-  // connectFirestoreEmulator(db, 'localhost', 8080);
-}
+export const db: Firestore | null = app ? getFirestore(app) : null;
 
-// Enable offline persistence for Firestore (child devices may have spotty connectivity)
-enableIndexedDbPersistence(db).catch((error: unknown) => {
-  if (error instanceof Error && error.message.includes('failed-precondition')) {
-    console.warn(
-      'KidsVerse: Firestore persistence failed — multiple tabs open. Persistence enabled only in first tab.'
-    );
-  } else if (error instanceof Error && error.message.includes('unimplemented')) {
-    console.warn(
-      'KidsVerse: Current browser does not support IndexedDB persistence.'
-    );
-  }
-});
+if (db) {
+  enableIndexedDbPersistence(db).catch((error: unknown) => {
+    if (error instanceof Error && error.message.includes('failed-precondition')) {
+      console.warn(
+        'KidsVerse: Firestore persistence failed — multiple tabs open. Persistence enabled only in first tab.'
+      );
+    } else if (error instanceof Error && error.message.includes('unimplemented')) {
+      console.warn(
+        'KidsVerse: Current browser does not support IndexedDB persistence.'
+      );
+    }
+  });
+}
 
 // ── Storage ──
-export const storage: FirebaseStorage = getStorage(app);
-if (import.meta.env.DEV) {
-  // connectStorageEmulator(storage, 'localhost', 9199);
-}
+export const storage: FirebaseStorage | null = app ? getStorage(app) : null;
 
 // ── Firestore Collection Paths ──
 export const COLLECTIONS = {

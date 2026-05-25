@@ -17,6 +17,10 @@ import {
   type QueryConstraint,
 } from 'firebase/firestore';
 import { db, COLLECTIONS } from './firebase';
+
+function assertDb(value: typeof db): asserts value is NonNullable<typeof db> {
+  if (!value) throw new Error('KidsVerse: Firebase not configured. Set VITE_FIREBASE_* environment variables.');
+}
 import type {
   ParentProfile,
   ChildProfile,
@@ -48,6 +52,7 @@ function fromDate(date: Date): Date {
 // ════════════════════════════════════════════
 
 export async function getParentProfile(uid: string): Promise<ParentProfile | null> {
+  assertDb(db);
   const snap: DocumentSnapshot = await getDoc(doc(db, COLLECTIONS.PARENT_PROFILES, uid));
   if (!snap.exists()) return null;
 
@@ -60,6 +65,7 @@ export async function getParentProfile(uid: string): Promise<ParentProfile | nul
 }
 
 export async function createParentProfile(profile: Omit<ParentProfile, 'createdAt' | 'updatedAt'>): Promise<void> {
+  assertDb(db);
   const now = fromDate(new Date());
   await setDoc(doc(db, COLLECTIONS.PARENT_PROFILES, profile.uid), {
     ...profile,
@@ -72,6 +78,7 @@ export async function updateParentProfile(
   uid: string,
   updates: Partial<Omit<ParentProfile, 'uid' | 'createdAt'>>
 ): Promise<void> {
+  assertDb(db);
   await updateDoc(doc(db, COLLECTIONS.PARENT_PROFILES, uid), {
     ...updates,
     updatedAt: fromDate(new Date()),
@@ -83,6 +90,7 @@ export async function updateParentProfile(
 // ════════════════════════════════════════════
 
 export async function getChildProfiles(parentId: string): Promise<ChildProfile[]> {
+  assertDb(db);
   const constraints: QueryConstraint[] = [
     where('parentId', '==', parentId),
     orderBy('createdAt', 'asc'),
@@ -98,6 +106,7 @@ export async function getChildProfiles(parentId: string): Promise<ChildProfile[]
 }
 
 export async function createChildProfile(profile: Omit<ChildProfile, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
+  assertDb(db);
   const now = fromDate(new Date());
   const docRef = doc(collection(db, COLLECTIONS.CHILD_PROFILES));
   await setDoc(docRef, {
@@ -112,6 +121,7 @@ export async function updateChildProfile(
   id: string,
   updates: Partial<Omit<ChildProfile, 'id' | 'parentId' | 'createdAt'>>
 ): Promise<void> {
+  assertDb(db);
   await updateDoc(doc(db, COLLECTIONS.CHILD_PROFILES, id), {
     ...updates,
     updatedAt: fromDate(new Date()),
@@ -119,6 +129,7 @@ export async function updateChildProfile(
 }
 
 export async function deleteChildProfile(id: string): Promise<void> {
+  assertDb(db);
   await deleteDoc(doc(db, COLLECTIONS.CHILD_PROFILES, id));
 }
 
@@ -127,6 +138,7 @@ export async function deleteChildProfile(id: string): Promise<void> {
 // ════════════════════════════════════════════
 
 export async function getProgress(childId: string): Promise<Progress[]> {
+  assertDb(db);
   const constraints: QueryConstraint[] = [
     where('childId', '==', childId),
     orderBy('lastAccessedAt', 'desc'),
@@ -141,6 +153,7 @@ export async function getProgress(childId: string): Promise<Progress[]> {
 }
 
 export async function upsertProgress(progress: Omit<Progress, 'id'>): Promise<void> {
+  assertDb(db);
   const docRef = doc(collection(db, COLLECTIONS.PROGRESS));
   await setDoc(docRef, {
     ...progress,
@@ -153,6 +166,7 @@ export async function upsertProgress(progress: Omit<Progress, 'id'>): Promise<vo
 // ════════════════════════════════════════════
 
 export async function getBadges(childId: string): Promise<Badge[]> {
+  assertDb(db);
   const constraints: QueryConstraint[] = [
     where('childId', '==', childId),
     orderBy('earnedAt', 'desc'),
@@ -166,6 +180,7 @@ export async function getBadges(childId: string): Promise<Badge[]> {
 }
 
 export async function awardBadge(badge: Omit<Badge, 'id'>): Promise<void> {
+  assertDb(db);
   const docRef = doc(collection(db, COLLECTIONS.BADGES));
   await setDoc(docRef, {
     ...badge,
@@ -181,6 +196,7 @@ export async function getGameScores(
   childId: string,
   gameType?: string
 ): Promise<GameScore[]> {
+  assertDb(db);
   const constraints: QueryConstraint[] = [
     where('childId', '==', childId),
     orderBy('playedAt', 'desc'),
@@ -198,6 +214,7 @@ export async function getGameScores(
 }
 
 export async function saveGameScore(score: Omit<GameScore, 'id'>): Promise<void> {
+  assertDb(db);
   const docRef = doc(collection(db, COLLECTIONS.GAME_SCORES));
   await setDoc(docRef, {
     ...score,
@@ -210,6 +227,7 @@ export async function saveGameScore(score: Omit<GameScore, 'id'>): Promise<void>
 // ════════════════════════════════════════════
 
 export async function getDrawings(childId: string): Promise<Drawing[]> {
+  assertDb(db);
   const constraints: QueryConstraint[] = [
     where('childId', '==', childId),
     orderBy('createdAt', 'desc'),
@@ -225,6 +243,7 @@ export async function getDrawings(childId: string): Promise<Drawing[]> {
 export async function saveDrawingMetadata(
   drawing: Omit<Drawing, 'id'>
 ): Promise<string> {
+  assertDb(db);
   const docRef = doc(collection(db, COLLECTIONS.DRAWINGS));
   await setDoc(docRef, {
     ...drawing,
@@ -238,6 +257,7 @@ export async function saveDrawingMetadata(
 // ════════════════════════════════════════════
 
 export async function getFavoriteStories(childId: string): Promise<FavoriteStory[]> {
+  assertDb(db);
   const constraints: QueryConstraint[] = [
     where('childId', '==', childId),
     orderBy('addedAt', 'desc'),
@@ -251,6 +271,7 @@ export async function getFavoriteStories(childId: string): Promise<FavoriteStory
 }
 
 export async function addFavoriteStory(fav: Omit<FavoriteStory, 'id'>): Promise<void> {
+  assertDb(db);
   const docRef = doc(collection(db, COLLECTIONS.FAVORITE_STORIES));
   await setDoc(docRef, {
     ...fav,
@@ -259,6 +280,7 @@ export async function addFavoriteStory(fav: Omit<FavoriteStory, 'id'>): Promise<
 }
 
 export async function removeFavoriteStory(id: string): Promise<void> {
+  assertDb(db);
   await deleteDoc(doc(db, COLLECTIONS.FAVORITE_STORIES, id));
 }
 
@@ -267,6 +289,7 @@ export async function removeFavoriteStory(id: string): Promise<void> {
 // ════════════════════════════════════════════
 
 export async function getApprovedVideos(parentId: string): Promise<ApprovedVideo[]> {
+  assertDb(db);
   const constraints: QueryConstraint[] = [
     where('parentId', '==', parentId),
     orderBy('approvedAt', 'desc'),
@@ -282,6 +305,7 @@ export async function getApprovedVideos(parentId: string): Promise<ApprovedVideo
 export async function addApprovedVideo(
   video: Omit<ApprovedVideo, 'id' | 'approvedAt'>
 ): Promise<void> {
+  assertDb(db);
   const docRef = doc(collection(db, COLLECTIONS.APPROVED_VIDEOS));
   await setDoc(docRef, {
     ...video,
@@ -290,6 +314,7 @@ export async function addApprovedVideo(
 }
 
 export async function removeApprovedVideo(id: string): Promise<void> {
+  assertDb(db);
   await deleteDoc(doc(db, COLLECTIONS.APPROVED_VIDEOS, id));
 }
 
@@ -301,6 +326,7 @@ export async function getTodayScreenTime(
   childId: string,
   dateStr: string
 ): Promise<number> {
+  assertDb(db);
   const constraints: QueryConstraint[] = [
     where('childId', '==', childId),
     where('date', '==', dateStr),
@@ -316,6 +342,7 @@ export async function getTodayScreenTime(
 export async function saveScreenTimeSession(
   session: Omit<ScreenTimeSession, 'id'>
 ): Promise<void> {
+  assertDb(db);
   const docRef = doc(collection(db, COLLECTIONS.SCREEN_TIME_SESSIONS));
   await setDoc(docRef, session);
 }

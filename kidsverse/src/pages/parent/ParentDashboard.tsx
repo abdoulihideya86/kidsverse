@@ -1,7 +1,7 @@
 import { useAuthStore } from '@/store';
 import { useNavigate } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, isFirebaseConfigured } from '@/lib/firebase';
 import { cn, getAvatarEmoji } from '@/lib/utils';
 import { MotionCard } from '@/components';
 import { motion } from 'framer-motion';
@@ -53,13 +53,40 @@ export default function ParentDashboard() {
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
+      if (auth) signOut(auth);
       useAuthStore.getState().logout();
       navigate('/parent/login');
     } catch (error) {
       console.error('Sign out failed:', error);
     }
   };
+
+  if (!isFirebaseConfigured) {
+    return (
+      <div className="kv-page flex flex-col items-center justify-center gap-6 p-6">
+        <div className="text-6xl animate-float">🔧</div>
+        <h1 className="text-3xl font-display text-kv-blue">Setup Required</h1>
+        <div className="kv-card p-6 max-w-md text-center">
+          <p className="text-kv-gray-700 mb-4">
+            KidsVerse needs Firebase to be configured before you can use the app.
+          </p>
+          <div className="text-left bg-kv-gray-50 rounded-2xl p-4 text-sm text-kv-gray-600 space-y-1">
+            <p className="font-semibold text-kv-gray-800">Required Environment Variables:</p>
+            <p>VITE_FIREBASE_API_KEY</p>
+            <p>VITE_FIREBASE_AUTH_DOMAIN</p>
+            <p>VITE_FIREBASE_PROJECT_ID</p>
+            <p>VITE_FIREBASE_APP_ID</p>
+          </div>
+          <p className="text-kv-gray-500 text-sm mt-4">
+            Set these in your Vercel Dashboard under Settings → Environment Variables, then redeploy.
+          </p>
+        </div>
+        <p className="text-kv-gray-400 text-sm">
+          See DEPLOY.md for detailed instructions.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="kv-page">
