@@ -836,3 +836,49 @@ Stage Summary:
 - 0 test failures
 - Production build: tsc -b + vite build → clean (4.47s)
 - Scripts: npm test, npm run test:watch, npm run test:coverage
+
+---
+Task ID: 10
+Agent: Main Agent
+Task: Phase 10 — Deploy: Vercel deployment configuration, security headers, caching, deployment guide
+
+Work Log:
+- Created /vercel.json with full deployment configuration:
+  - Framework: Vite (auto-detected)
+  - Build command: npm run build (tsc -b && vite build)
+  - Output directory: dist
+  - SPA rewrites: all routes → /index.html (handles client-side routing)
+  - Security headers on all routes:
+    - X-Content-Type-Options: nosniff
+    - X-Frame-Options: DENY
+    - X-XSS-Protection: 1; mode=block
+    - Referrer-Policy: strict-origin-when-cross-origin
+    - Permissions-Policy: camera/mic=self, geolocation/payment/usb=off
+    - Content-Security-Policy: full CSP matching index.html meta tag
+    - Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  - Cache headers:
+    - /assets/* → immutable 1-year (hash-based filenames)
+    - /favicon/* → 1-day cache
+    - /index.html → no cache (ensures latest version)
+- Created /.vercelignore to exclude dev files from deployment
+- Updated /package.json:
+  - Added engines.node: >=18.17.0
+  - Added build:ci and vercel scripts
+- Updated /.env.example with production-specific guidance
+- Created DEPLOY.md with comprehensive deployment guide:
+  - 6-step process: GitHub push → Vercel connect → env vars → Firebase config → custom domain → post-deploy checklist
+  - Environment variables table with descriptions
+  - Firestore security rules template
+  - Custom domain setup instructions
+  - Post-deploy checklist (14 items)
+  - Troubleshooting section
+- Build verification: 0 TS errors, clean Vite build (4.29s, 41 chunks)
+
+Stage Summary:
+- 3 new files: vercel.json, .vercelignore, DEPLOY.md
+- 2 updated files: package.json (engines + scripts), .env.example
+- 0 TypeScript errors, clean production build
+- Full COPPA-compliant security headers configured
+- Immutable caching for hashed assets, no-cache for index.html
+- SPA rewrites ensure all client-side routes work on direct access/refresh
+- Ready to proceed to Phase 11 (Final Review & Handoff)
