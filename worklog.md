@@ -699,3 +699,45 @@ Work Log:
 Stage Summary:
 - /home/z/my-project/kidsverse/src/pages/play/MemoryMatch.tsx rewritten (~680 lines)
 - Build passes with 0 TS errors (npx tsc --noEmit exit code 0)
+---
+Task ID: 7a
+Agent: full-stack-developer
+Task: Rewrite StoriesLibrary.tsx with age-adaptive library, expanded stories, Firestore favorites, design system
+
+Work Log:
+- Read existing stub and infrastructure
+- Created 9 stories across all 3 age segments and 4 categories
+- Exported ALL_STORIES and SCENE_EMOJIS for StoryViewer to import
+- Integrated Firestore favorites (add/remove/get) via React Query
+- Added reading progress display from Firestore progress data
+- Age-adaptive grid (1/2/3 cols), tap targets, default filters
+- Used design system components throughout
+- Added WCAG accessibility, keyboard navigation
+- Added Framer Motion animations
+- Verified build: 0 TS errors
+
+Stage Summary:
+- /home/z/my-project/kidsverse/src/pages/stories/StoriesLibrary.tsx rewritten (~750 lines)
+- Exported ALL_STORIES (9 stories) and SCENE_EMOJIS for shared use
+- Build passes with 0 TS errors
+---
+Task ID: 7b
+Agent: full-stack-developer
+Task: Rewrite StoryViewer.tsx with age-adaptive reading, TTS, Firestore progress, design system
+
+Work Log:
+- Read existing stub and infrastructure
+- Imported ALL_STORIES and SCENE_EMOJIS from StoriesLibrary
+- Implemented 3 age-adaptive reading modes with auto-play for toddlers
+- Added Web Speech API TTS with age-appropriate rates
+- Integrated Firestore upsertProgress, addFavoriteStory, awardBadge
+- Added "Bookworm" badge for reading 5+ stories
+- Age-adaptive scene sizes, text sizes, tap targets
+- Used design system components throughout
+- Added WCAG accessibility (keyboard arrows, aria-live, focus management)
+- Added Framer Motion page transitions, confetti completion
+- Verified build: 0 TS errors
+
+Stage Summary:
+- /home/z/my-project/kidsverse/src/pages/stories/StoryViewer.tsx rewritten (~500 lines)
+- Build passes with 0 TS errors
